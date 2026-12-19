@@ -1,8 +1,47 @@
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
-  "sourceRoot": "src",
+  "monorepo": true,
+  "root": "apps/wallet-gateway",
+  "projects": {
+    "wallet-gateway": {
+      "type": "application",
+      "root": "apps/wallet-gateway",
+      "entryFile": "main",
+      "sourceRoot": "apps/wallet-gateway/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/wallet-gateway/tsconfig.app.json"
+      }
+    },
+    "wallet-ledger-service": {
+      "type": "application",
+      "root": "apps/wallet-ledger-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/wallet-ledger-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/wallet-ledger-service/tsconfig.app.json"
+      }
+    },
+    "wallet-stats-service": {
+      "type": "application",
+      "root": "apps/wallet-stats-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/wallet-stats-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/wallet-stats-service/tsconfig.app.json"
+      }
+    },
+    "wallet-contracts": {
+      "type": "library",
+      "root": "libs/wallet-contracts",
+      "entryFile": "index",
+      "sourceRoot": "libs/wallet-contracts/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/wallet-contracts/tsconfig.lib.json"
+      }
+    }
+  },
   "compilerOptions": {
-    "deleteOutDir": true
+    "deleteOutDir": false
   }
 }
