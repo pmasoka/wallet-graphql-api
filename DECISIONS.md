@@ -27,15 +27,9 @@ Chosen: _not decided yet_
 <!-- OWNER: which transactions count towards balance and towards available
 (statuses, holds, parent_id), with an example from the data -->
 
-
 ## Monthly stats
 
-Chosen: _not decided yet_
-
-<!-- OWNER: how months are cut (time zone), what counts as income and
-expense (own-account transfers, refunds, chargebacks), and what you do about
-accounts in different currencies -->
-
+Chosen: UTC calendar months (`YYYY-MM`); completed external credits count as income, completed external debits as expenses, own-account transfers are excluded, refunds count as income when received, and currencies are reported separately without conversion.
 
 ## Mutations and concurrency
 

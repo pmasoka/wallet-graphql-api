@@ -101,7 +101,10 @@ export interface WalletMutationResponse {
  * Input passed to the statistics service.
  */
 export interface CalculateMonthlyStatsRequest {
-  userId: number;
+  accounts: Array<{
+    id: number;
+    currency: string;
+  }>;
   transactions: WalletTransaction[];
 }
 
@@ -110,6 +113,7 @@ export interface CalculateMonthlyStatsRequest {
  */
 export interface MonthlyStat {
   month: string;
+  currency: string;
   income: number;
   expense: number;
   count: number;
