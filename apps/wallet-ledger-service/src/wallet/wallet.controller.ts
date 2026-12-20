@@ -7,10 +7,12 @@ import {
   type GetUserRequest,
   type GetUserResponse,
   type WalletMutationResponse,
+  type TransferRequest,
   type WithdrawRequest,
 } from '../../../../libs/wallet-contracts/src/index.js';
 import { DepositCommand } from './commands/deposit/deposit.command.js';
 import { WithdrawCommand } from './commands/withdraw/withdraw.command.js';
+import { TransferCommand } from './commands/transfer/transfer.command.js';
 import { GetUserQuery } from './queries/get-user/get-user.query.js';
 
 @Controller()
@@ -61,6 +63,28 @@ export class WalletController {
 
     return this.commandBus.execute<WithdrawCommand, WalletMutationResponse>(
       new WithdrawCommand(request.accountId, request.amount),
+    );
+  }
+
+  @MessagePattern(WALLET_PATTERNS.transferCreate)
+  async transfer(
+    @Payload() request: TransferRequest,
+  ): Promise<WalletMutationResponse> {
+    if (
+      !request ||
+      typeof request.fromAccountId !== 'number' ||
+      typeof request.toAccountId !== 'number' ||
+      typeof request.amount !== 'number'
+    ) {
+      throw new BadRequestException('A valid transfer request is required.');
+    }
+
+    return this.commandBus.execute<TransferCommand, WalletMutationResponse>(
+      new TransferCommand(
+        request.fromAccountId,
+        request.toAccountId,
+        request.amount,
+      ),
     );
   }
 }
