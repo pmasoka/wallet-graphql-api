@@ -1,16 +1,27 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { Transport, type MicroserviceOptions } from '@nestjs/microservices';
 import { AppModule } from './app.module.js';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const port = Number(process.env.LEDGER_PORT ?? 3918);
+  const host = process.env.LEDGER_HOST ?? '0.0.0.0';
+
+  const app = await NestFactory.createMicroservice<MicroserviceOptions>(
+    AppModule,
+    {
+      transport: Transport.TCP,
+      options: {
+        host,
+        port,
+      },
+    },
+  );
 
   app.enableShutdownHooks();
+  await app.listen();
 
-  const port = Number(process.env.PORT ?? 3918);
-  await app.listen(port);
-
-  console.log(`Wallet ledger service listening on port ${port}`);
+  console.log(`Wallet ledger service listening on TCP ${host}:${port}`);
 }
 
 await bootstrap();
