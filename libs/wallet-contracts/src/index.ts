@@ -123,3 +123,10 @@ export interface MonthlyStat {
  * Result returned by the statistics service.
  */
 export type CalculateMonthlyStatsResponse = MonthlyStat[];
+
+/**
+ * User wallet enriched with monthly statistics by the gateway.
+ */
+export interface UserWalletWithStats extends UserWallet {
+  monthlyStats: MonthlyStat[];
+}

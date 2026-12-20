@@ -1,0 +1,2 @@
+export const LEDGER_SERVICE = 'LEDGER_SERVICE';
+export const STATS_SERVICE = 'STATS_SERVICE';
