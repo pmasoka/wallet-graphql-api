@@ -8,6 +8,7 @@ import {
   type WalletMutationResponse,
 } from '../../../../../libs/wallet-contracts/src/index.js';
 import { LEDGER_SERVICE } from '../../clients/wallet-client.constants.js';
+import { throwLedgerError } from '../../clients/ledger-error.js';
 import { DepositCommand } from './deposit.command.js';
 
 @CommandHandler(DepositCommand)
@@ -27,11 +28,15 @@ export class DepositHandler implements ICommandHandler<
       amount: command.amount,
     };
 
-    return firstValueFrom(
-      this.ledgerClient.send<WalletMutationResponse>(
-        WALLET_PATTERNS.depositCreate,
-        request,
-      ),
-    );
+    try {
+      return await firstValueFrom(
+        this.ledgerClient.send<WalletMutationResponse>(
+          WALLET_PATTERNS.depositCreate,
+          request,
+        ),
+      );
+    } catch (error: unknown) {
+      throwLedgerError(error);
+    }
   }
 }

@@ -1,6 +1,14 @@
-import { BadRequestException, Controller } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  HttpException,
+} from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { MessagePattern, Payload } from '@nestjs/microservices';
+import {
+  MessagePattern,
+  Payload,
+  RpcException,
+} from '@nestjs/microservices';
 import {
   WALLET_PATTERNS,
   type DepositRequest,
@@ -22,69 +30,125 @@ export class WalletController {
     private readonly commandBus: CommandBus,
   ) {}
 
-  @MessagePattern(WALLET_PATTERNS.userGet)
-  async getUser(@Payload() request: GetUserRequest): Promise<GetUserResponse> {
-    if (typeof request?.name !== 'string' || request.name.trim().length === 0) {
-      throw new BadRequestException('A valid user name is required.');
-    }
+  /**
+   * Converts HTTP exceptions into RPC exceptions so that
+   * meaningful errors can cross the TCP microservice boundary.
+   */
+  private async executeAsRpc<T>(
+    operation: () => Promise<T>,
+  ): Promise<T> {
+    try {
+      return await operation();
+    } catch (error: unknown) {
+      if (error instanceof HttpException) {
+        const response = error.getResponse();
 
-    return this.queryBus.execute<GetUserQuery, GetUserResponse>(
-      new GetUserQuery(request.name),
-    );
+        const rawMessage =
+          typeof response === 'string'
+            ? response
+            : typeof response === 'object' &&
+                response !== null &&
+                'message' in response
+              ? response.message
+              : error.message;
+
+        const message = Array.isArray(rawMessage)
+          ? rawMessage.join('; ')
+          : typeof rawMessage === 'string'
+            ? rawMessage
+            : error.message;
+
+        throw new RpcException({
+          statusCode: error.getStatus(),
+          message,
+        });
+      }
+
+      // Unexpected errors are not disguised as client errors.
+      throw error;
+    }
+  }
+
+  @MessagePattern(WALLET_PATTERNS.userGet)
+  async getUser(
+    @Payload() request: GetUserRequest,
+  ): Promise<GetUserResponse> {
+    return this.executeAsRpc(async () => {
+      if (
+        typeof request?.name !== 'string' ||
+        request.name.trim().length === 0
+      ) {
+        throw new BadRequestException('A valid user name is required.');
+      }
+
+      return this.queryBus.execute<GetUserQuery, GetUserResponse>(
+        new GetUserQuery(request.name),
+      );
+    });
   }
 
   @MessagePattern(WALLET_PATTERNS.depositCreate)
   async deposit(
     @Payload() request: DepositRequest,
   ): Promise<WalletMutationResponse> {
-    if (
-      !request ||
-      typeof request.accountId !== 'number' ||
-      typeof request.amount !== 'number'
-    ) {
-      throw new BadRequestException('A valid deposit request is required.');
-    }
+    return this.executeAsRpc(async () => {
+      if (
+        !request ||
+        typeof request.accountId !== 'number' ||
+        typeof request.amount !== 'number'
+      ) {
+        throw new BadRequestException('A valid deposit request is required.');
+      }
 
-    return this.commandBus.execute<DepositCommand, WalletMutationResponse>(
-      new DepositCommand(request.accountId, request.amount),
-    );
+      return this.commandBus.execute<DepositCommand, WalletMutationResponse>(
+        new DepositCommand(request.accountId, request.amount),
+      );
+    });
   }
+
   @MessagePattern(WALLET_PATTERNS.withdrawCreate)
   async withdraw(
     @Payload() request: WithdrawRequest,
   ): Promise<WalletMutationResponse> {
-    if (
-      !request ||
-      typeof request.accountId !== 'number' ||
-      typeof request.amount !== 'number'
-    ) {
-      throw new BadRequestException('A valid withdrawal request is required.');
-    }
+    return this.executeAsRpc(async () => {
+      if (
+        !request ||
+        typeof request.accountId !== 'number' ||
+        typeof request.amount !== 'number'
+      ) {
+        throw new BadRequestException(
+          'A valid withdrawal request is required.',
+        );
+      }
 
-    return this.commandBus.execute<WithdrawCommand, WalletMutationResponse>(
-      new WithdrawCommand(request.accountId, request.amount),
-    );
+      return this.commandBus.execute<
+        WithdrawCommand,
+        WalletMutationResponse
+      >(new WithdrawCommand(request.accountId, request.amount));
+    });
   }
 
   @MessagePattern(WALLET_PATTERNS.transferCreate)
   async transfer(
     @Payload() request: TransferRequest,
   ): Promise<WalletMutationResponse> {
-    if (
-      !request ||
-      typeof request.fromAccountId !== 'number' ||
-      typeof request.toAccountId !== 'number' ||
-      typeof request.amount !== 'number'
-    ) {
-      throw new BadRequestException('A valid transfer request is required.');
-    }
+    return this.executeAsRpc(async () => {
+      if (
+        !request ||
+        typeof request.fromAccountId !== 'number' ||
+        typeof request.toAccountId !== 'number' ||
+        typeof request.amount !== 'number'
+      ) {
+        throw new BadRequestException('A valid transfer request is required.');
+      }
 
-    return this.commandBus.execute<TransferCommand, WalletMutationResponse>(
-      new TransferCommand(
-        request.fromAccountId,
-        request.toAccountId,
-        request.amount,
-      ),
-    );
+      return this.commandBus.execute<TransferCommand, WalletMutationResponse>(
+        new TransferCommand(
+          request.fromAccountId,
+          request.toAccountId,
+          request.amount,
+        ),
+      );
+    });
   }
 }
