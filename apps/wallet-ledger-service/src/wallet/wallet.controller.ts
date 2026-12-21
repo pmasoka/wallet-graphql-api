@@ -1,14 +1,6 @@
-import {
-  BadRequestException,
-  Controller,
-  HttpException,
-} from '@nestjs/common';
+import { BadRequestException, Controller, HttpException } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import {
-  MessagePattern,
-  Payload,
-  RpcException,
-} from '@nestjs/microservices';
+import { MessagePattern, Payload, RpcException } from '@nestjs/microservices';
 import {
   WALLET_PATTERNS,
   type DepositRequest,
@@ -34,9 +26,7 @@ export class WalletController {
    * Converts HTTP exceptions into RPC exceptions so that
    * meaningful errors can cross the TCP microservice boundary.
    */
-  private async executeAsRpc<T>(
-    operation: () => Promise<T>,
-  ): Promise<T> {
+  private async executeAsRpc<T>(operation: () => Promise<T>): Promise<T> {
     try {
       return await operation();
     } catch (error: unknown) {
@@ -70,9 +60,7 @@ export class WalletController {
   }
 
   @MessagePattern(WALLET_PATTERNS.userGet)
-  async getUser(
-    @Payload() request: GetUserRequest,
-  ): Promise<GetUserResponse> {
+  async getUser(@Payload() request: GetUserRequest): Promise<GetUserResponse> {
     return this.executeAsRpc(async () => {
       if (
         typeof request?.name !== 'string' ||
@@ -121,10 +109,9 @@ export class WalletController {
         );
       }
 
-      return this.commandBus.execute<
-        WithdrawCommand,
-        WalletMutationResponse
-      >(new WithdrawCommand(request.accountId, request.amount));
+      return this.commandBus.execute<WithdrawCommand, WalletMutationResponse>(
+        new WithdrawCommand(request.accountId, request.amount),
+      );
     });
   }
 
