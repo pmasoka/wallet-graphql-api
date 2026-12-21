@@ -11,7 +11,7 @@ COPY prisma.config.ts ./
 COPY prisma ./prisma
 
 # Retry temporary registry failures and allow longer downloads.
-RUN npm ci --fetch-retries=5 --fetch-timeout=300000
+RUN npm ci --fetch-retries=10 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000 --fetch-timeout=900000 --maxsockets=1
 
 # Copy the remaining application source.
 COPY . .
