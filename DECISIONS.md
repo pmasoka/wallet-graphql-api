@@ -6,7 +6,7 @@ Why this project is built the way it is, in the owner's own words. Each
 
 ## Money type
 
-Chosen: `amount` is `Float` / `DOUBLE PRECISION`.
+Chosen: `amount` is `Float` / `DOUBLE PRECISION`. The application stores and returns amounts as numeric values. The README therefore displays amounts such as 100.5, rather than decimal values represented as strings. Floating-point types can introduce precision errors, so Decimal or integer cents would be safer for a real financial system.
 
 <!-- OWNER: which type you store and return amounts as, and why; what the
 README output would look like with the other option -->
@@ -14,7 +14,7 @@ README output would look like with the other option -->
 
 ## Primary keys and seed data
 
-Chosen: `SERIAL` ids.
+Chosen: `SERIAL` ids. PostgreSQL generates IDs automatically using a sequence. If seed records are inserted with manually specified IDs, the sequence may not automatically move forward.
 
 <!-- OWNER: what happens on the first insert after the seed, and how you
 handled it -->
@@ -55,7 +55,6 @@ Chosen: The ledger service runs `prisma migrate deploy` before starting. Prisma 
 <!-- OWNER: how and where migrations run, what happens when two replicas
 start at the same time, and how you would make them run exactly once -->
 
-
 ## Dockerfile
 
 Chosen: A single-stage `node:22-alpine` image installs Make and npm 11.21.3, installs dependencies, generates the Prisma client and builds all three applications. The image retains development dependencies because the build and runtime use the same stage.
@@ -63,14 +62,12 @@ Chosen: A single-stage `node:22-alpine` image installs Make and npm 11.21.3, ins
 <!-- OWNER: what ends up in the final image and why; its size and start
 time -->
 
-
 ## Template conventions
 
 Chosen: The project keeps the NestJS monorepo, CQRS, service boundaries, Prisma migrations and shared contracts. It uses PostgreSQL row locks rather than process-local locks for cross-replica financial consistency.
 
 <!-- OWNER: which conventions from .claude/skills you kept, changed or
 removed, and why -->
-
 
 ## What I delegated
 
